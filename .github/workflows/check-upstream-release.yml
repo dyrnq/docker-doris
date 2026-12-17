@@ -13,7 +13,7 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Check upstream Apache Doris releases
         id: check
@@ -134,7 +134,7 @@ jobs:
 
       - name: Create issue for new releases
         if: steps.check.outputs.new_versions == '1'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const body = process.env.ISSUE_BODY;
