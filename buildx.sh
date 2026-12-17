@@ -8,6 +8,7 @@ repo="${repo:-dyrnq}"
 image_name="${image_name:-doris}"
 platforms="${platforms:-linux/amd64,linux/arm64/v8}"
 curl_opts="${curl_opts:-}"
+latest_override="${latest_override:-}"
 while [ $# -gt 0 ]; do
     case "$1" in
         --base-image|--base)
@@ -38,6 +39,10 @@ while [ $# -gt 0 ]; do
             image_name="$2"
             shift
             ;;
+        --latest)
+            latest_override="$2"
+            shift
+            ;;
         --*)
             echo "Illegal option $1"
             ;;
@@ -46,7 +51,11 @@ while [ $# -gt 0 ]; do
 done
 
 
-latest=$(cat latest);
+if [ -n "$latest_override" ]; then
+    latest="$latest_override"
+else
+    latest=$(cat latest);
+fi
 latest_tag=" --tag $repo/$image_name:$version"
 
 if [ "$latest" = "$version" ]; then

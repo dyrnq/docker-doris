@@ -11,6 +11,10 @@ on:
         description: 'version to build'
         required: true
         default: '2.1.7'
+      latest:
+        description: 'also tag this build as :latest'
+        type: boolean
+        default: false
 jobs:
   generate-matrix:
     name: Generate Job Matrix
@@ -82,10 +86,14 @@ jobs:
           echo "Flags:     ${{ steps.buildx.outputs.flags }}"
           echo "Platforms: ${{ steps.buildx.outputs.platforms }}"
       - name: Build dockerfile (with no push)
+        env:
+          LATEST: ${{ inputs.latest }}
         run: |
             ver="${{ matrix.vers }}"
             echo "${ver}"
-            ./buildx.sh --version ${ver} --push false --repo ${{ secrets.DOCKER_USERNAME }} --image-name doris
+            latest=""
+            if [ "$LATEST" = "true" ]; then latest="${ver}"; fi
+            ./buildx.sh --version "${ver}" --latest "${latest}" --push false --repo ${{ secrets.DOCKER_USERNAME }} --image-name doris
       -
         name: Login to DockerHub
         uses: docker/login-action@v3
@@ -94,8 +102,12 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build dockerfile (with push)
+        env:
+          LATEST: ${{ inputs.latest }}
         run: |
             echo "Build dockerfile (with push)"
             ver="${{ matrix.vers }}"
             echo "${ver}"
-            ./buildx.sh --version ${ver} --push true --repo ${{ secrets.DOCKER_USERNAME }} --image-name doris
+            latest=""
+            if [ "$LATEST" = "true" ]; then latest="${ver}"; fi
+            ./buildx.sh --version "${ver}" --latest "${latest}" --push true --repo ${{ secrets.DOCKER_USERNAME }} --image-name doris
