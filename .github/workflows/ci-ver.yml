@@ -18,22 +18,25 @@ jobs:
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - id: set-matrix
+        env:
+          VERS: ${{ github.event.inputs.version }}
         run: |
-          
-          mapfile -d, -t vers <<< "${{ github.event.inputs.version }}"
-    
+          IFS=',' read -ra vers <<< "$VERS"
+
           json="{\"vers\":["
           for tag in "${vers[@]}"; do
             json="${json}\"${tag}\","
           done
-          json=${json%,}
+          json="${json%,}"
           json="${json}]}"
-          echo ::set-output name=matrix::${json}
+          echo "matrix=${json}" >> "$GITHUB_OUTPUT"
       - name: Test version
+        env:
+          MATRIX: ${{ steps.set-matrix.outputs.matrix }}
         run: |
-          echo ${{ steps.set-matrix.outputs.matrix }}
+          echo "$MATRIX"
 
 
   build:
